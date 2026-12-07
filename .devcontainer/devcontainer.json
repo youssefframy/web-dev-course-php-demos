@@ -4,7 +4,7 @@
   "service": "workspace",
   "runServices": ["workspace", "db", "dbml", "phpmyadmin"],
   "workspaceFolder": "/workspaces/course",
-  "forwardPorts": [8080, 8000],
+  "forwardPorts": [8080, 8000, 8001],
   "postCreateCommand": "sudo apt-get update && sudo apt-get install -y mariadb-client && sudo docker-php-ext-install pdo_mysql",
   "customizations": {
     "vscode": {

@@ -40,6 +40,11 @@
       "snapshots": {"m5u8": "seeds/shoppingcart.sql"},
       "steps": []
     },
+    "todopal": {
+      "base": "m5u9",
+      "snapshots": {"m5u9": "seeds/todopal.sql"},
+      "steps": []
+    },
     "joinlab": {
       "base": "m4u5",
       "snapshots": {"m4u5": "seeds/joinlab.sql"},

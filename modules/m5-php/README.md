@@ -14,5 +14,6 @@ In this module you use PHP to build dynamic websites, and later connect them to 
 | U6 | [Working With Arrays](u6-working-with-arrays/README.md) | Available |
 | U7 | [Object-Oriented Programming](u7-object-oriented-programming/README.md) | Available |
 | U8 | [Working with Databases](u8-working-with-databases/README.md) | Available |
+| U9 | [Creating REST APIs](u9-creating-rest-apis/README.md) | Available |
 
 Back to the [course index](../../README.md).

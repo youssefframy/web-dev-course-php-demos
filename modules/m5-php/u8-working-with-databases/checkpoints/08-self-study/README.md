@@ -79,4 +79,4 @@ Add a "Forgot your password?" link to the sign in page.
 
 ## Previous / Next
 
-Previous: [07 Cart: accounts, views and checkout](../07-accounts-views-checkout/README.md). Next: Unit 9, coming soon.
+Previous: [07 Cart: accounts, views and checkout](../07-accounts-views-checkout/README.md). Next: [Unit 9 Creating REST APIs](../../../u9-creating-rest-apis/README.md).

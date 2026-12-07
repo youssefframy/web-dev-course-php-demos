@@ -1,0 +1,13 @@
+# Notes: Unit 9 checkpoint 07
+
+Differences from the slides:
+
+- **Servers.** The slides use Docker with nginx. Here the API is `php -S localhost:8000 index.php` (the router script stands in for nginx's rewrite) and the client is `php -S localhost:8001`. The client's `BASE_URI` is the full `http://localhost:8000/todopal/api/`, so the requests are cross-origin and the CORS lesson is real. The instructor's complete project proxies the API through the client's nginx, which would hide the error. Port 8001 is added to the dev container's `forwardPorts`.
+- **`cors()`.** The slide reflects whatever `Origin` arrives and sends `Allow-Credentials: true`. That lets any website use the API from a visitor's browser. The answer keeps a list of allowed origins (`http://localhost:8001` and `http://127.0.0.1:8001`), sends nothing for others, drops `Allow-Credentials` (the API uses headers, not cookies), and lists the allowed headers instead of echoing the requested ones. A pre-flight answers `204`. If a student serves the client from another origin, they add it to the list. Postman and `curl` send no `Origin`, so they are not affected.
+- **Colour mode.** `window.matchMedia(...)` always returns an object, so the slide's test is always true and the client is always dark. The answer reads `.matches`.
+- **`isValidToken()`.** A network failure rejected the promise and left a blank page. The answer shows the red box and treats it as an invalid token.
+- **`bindLogin()`.** A wrong password gave `res.data === undefined`, which threw, and `undefined` could be stored as the token. The answer shows the API's message in the red box.
+- **`displayTodos()`.** The slides take it from a gist that is not in the starter. The answer is written from the instructor's complete project, with one change: titles and notes go through `escapeHtml()`. The complete project writes `${todo.title}` and `${todo.notes}` into `innerHTML`, so a title such as `<img src=x onerror=...>` would run in the page. A todo with `null` notes showed the word `null` there as well.
+- **Helpers.** `authHeaders()`, `showAlert()`, `hideAlert()` and `escapeHtml()` are added, so the headers are not repeated in every request. `todoData` is declared with `const`, where the slide assigns an undeclared global.
+- **Starter files.** `client/index.html` had a leftover template expression, `{{#ifeq currentPage 'home'}}active{{/ifeq}}`, in the class of the Home link. It is replaced with `active`.
+- **Registration.** The login page links to `registerUser()`, which is written in checkpoint 08. Until then the link raises a console error. The checkpoint tells students to register in Postman.
