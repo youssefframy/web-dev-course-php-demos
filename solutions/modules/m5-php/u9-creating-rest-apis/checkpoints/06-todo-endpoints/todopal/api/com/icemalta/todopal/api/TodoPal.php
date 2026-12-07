@@ -46,9 +46,9 @@ function sendResponse(mixed $data = null, int $code = 200, mixed $error = null):
     if (!is_null($error)) {
         $response['error'] = $error;
     }
-    // The status must be set before anything is echoed, because echoing sends the headers.
+    // The status must be set before anything is echoed.
     http_response_code($code);
-    echo json_encode((object) $response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 }
 
 /* Get Request Data */
@@ -61,12 +61,9 @@ switch ($requestMethod) {
         $requestData = $_POST;
         break;
     case 'PATCH':
-        // PHP only fills $_POST for POST requests, so a PATCH body is read and split by hand.
-        if (str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data')) {
-            ApiUtil::parse_raw_http_request($requestData);
-        } else {
-            parse_str(file_get_contents('php://input'), $requestData);
-        }
+        parse_str(file_get_contents('php://input'), $requestData);
+        ApiUtil::parse_raw_http_request($requestData);
+        $requestData = is_array($requestData) ? $requestData : [];
         break;
     case 'DELETE':
         break;
@@ -76,35 +73,20 @@ switch ($requestMethod) {
 }
 
 /* Extract EndPoint */
-$uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$relativePath = trim(substr($uriPath, strlen(rtrim($BASE_URI, '/'))), '/');
-$path = explode('/', $relativePath);
-$endPoint = $relativePath === '' ? '/' : $path[0];
-$requestData['dataId'] = $path[1] ?? null;
+$parsedURI = parse_url($_SERVER['REQUEST_URI']);
+$path = explode('/', str_replace($BASE_URI, '', $parsedURI['path']));
+$endPoint = $path[0];
+$requestData['dataId'] = isset($path[1]) ? $path[1] : null;
+if (empty($endPoint)) {
+    $endPoint = '/';
+}
 
 /* Extract Token */
-// The user and token only ever come from the headers, never from the body or query string.
-unset($requestData['user'], $requestData['token']);
 if (isset($_SERVER['HTTP_X_API_USER'])) {
-    $requestData['user'] = (int) $_SERVER['HTTP_X_API_USER'];
+    $requestData['user'] = $_SERVER['HTTP_X_API_USER'];
 }
 if (isset($_SERVER['HTTP_X_API_KEY'])) {
     $requestData['token'] = $_SERVER['HTTP_X_API_KEY'];
-}
-
-/* Helper Functions */
-// Reads a request field as a string. A missing field, or one sent as an array, gives ''.
-function input(array $requestData, string $key): string
-{
-    $value = $requestData[$key] ?? '';
-    return is_string($value) ? $value : '';
-}
-
-// Turns an id from the URL or the body into a positive integer, or null if it is not one.
-function parseId(mixed $value): ?int
-{
-    $id = filter_var($value, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    return $id === false ? null : $id;
 }
 
 /* Token Function */
@@ -128,26 +110,18 @@ $endpoints['404'] = function (string $requestMethod, array $requestData): void {
 
 $endpoints['user'] = function (string $requestMethod, array $requestData): void {
     if ($requestMethod === 'POST') {
-        $email = trim(input($requestData, 'email'));
-        $password = input($requestData, 'password');
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password) < 8) {
-            sendResponse(null, 400, 'A valid email address and a password of at least 8 characters are required.');
+        $email = $requestData['email'] ?? '';
+        $password = $requestData['password'] ?? '';
+        if ($email === '' || $password === '') {
+            sendResponse(null, 400, 'An email and a password are required.');
             return;
         }
-        try {
-            $user = User::save(new User($email, $password));
-        } catch (PDOException $e) {
-            // 23000 is an integrity constraint violation: here, the UNIQUE index on email.
-            if ($e->getCode() === '23000') {
-                sendResponse(null, 409, 'An account with that email address already exists.');
-                return;
-            }
-            throw $e;
-        }
+        $user = new User($email, $password);
+        $user = User::save($user);
         sendResponse($user, 201);
-    } elseif ($requestMethod === 'PATCH') {
+    } else if ($requestMethod === 'PATCH') {
         sendResponse(null, 501, 'Updating a user has not yet been implemented.');
-    } elseif ($requestMethod === 'DELETE') {
+    } else if ($requestMethod === 'DELETE') {
         sendResponse(null, 501, 'Deleting a user has not yet been implemented.');
     } else {
         sendResponse(null, 405, 'Method not allowed.');
@@ -156,9 +130,10 @@ $endpoints['user'] = function (string $requestMethod, array $requestData): void 
 
 $endpoints['login'] = function (string $requestMethod, array $requestData): void {
     if ($requestMethod === 'POST') {
-        $email = trim(input($requestData, 'email'));
-        $password = input($requestData, 'password');
-        $user = User::authenticate(new User($email, $password));
+        $email = $requestData['email'] ?? '';
+        $password = $requestData['password'] ?? '';
+        $user = new User($email, $password);
+        $user = User::authenticate($user);
         if ($user) {
             $token = new AccessToken($user->getId());
             $token = AccessToken::save($token);
@@ -174,8 +149,9 @@ $endpoints['login'] = function (string $requestMethod, array $requestData): void
 $endpoints['logout'] = function (string $requestMethod, array $requestData): void {
     if ($requestMethod === 'POST') {
         if (checkToken($requestData)) {
-            // Logging out deletes all of the user's tokens.
-            AccessToken::delete(new AccessToken($requestData['user']));
+            $userId = $requestData['user'];
+            $token = new AccessToken($userId);
+            AccessToken::delete($token);
             sendResponse('You have been logged out.');
         } else {
             sendResponse(null, 403, 'Missing, invalid or expired token.');
@@ -187,62 +163,62 @@ $endpoints['logout'] = function (string $requestMethod, array $requestData): voi
 
 $endpoints['token'] = function (string $requestMethod, array $requestData): void {
     if ($requestMethod === 'GET') {
-        sendResponse(['valid' => checkToken($requestData), 'token' => $requestData['token'] ?? null]);
+        if (checkToken($requestData)) {
+            sendResponse(['valid' => true, 'token' => $requestData['token']]);
+        } else {
+            sendResponse(['valid' => false, 'token' => $requestData['token'] ?? null]);
+        }
     } else {
         sendResponse(null, 405, 'Method not allowed.');
     }
 };
 
 $endpoints['todo'] = function (string $requestMethod, array $requestData): void {
-    // Every todo route needs a valid token.
-    if (!checkToken($requestData)) {
-        sendResponse(null, 403, 'Missing, invalid or expired token.');
-        return;
-    }
-    $userId = $requestData['user'];
-
-    if ($requestMethod === 'GET') {
-        if ($requestData['dataId'] !== null) {
-            sendResponse(null, 501, 'Getting a specific Todo has not yet been implemented.');
-        } else {
-            $todos = Todo::load(new Todo($userId));
-            sendResponse($todos);
-        }
-    } elseif ($requestMethod === 'POST') {
-        $title = trim(input($requestData, 'title'));
-        if ($title === '' || strlen($title) > 255) {
-            sendResponse(null, 400, 'A title of 1 to 255 characters is required.');
-            return;
-        }
-        $todo = Todo::save(new Todo($userId, $title, input($requestData, 'notes')));
-        sendResponse($todo, 201);
-    } elseif ($requestMethod === 'PATCH') {
-        $id = parseId($requestData['id'] ?? null);
-        $title = trim(input($requestData, 'title'));
-        if ($id === null || $title === '' || strlen($title) > 255) {
-            sendResponse(null, 400, 'A todo id and a title of 1 to 255 characters are required.');
-            return;
-        }
-        $complete = filter_var($requestData['complete'] ?? false, FILTER_VALIDATE_BOOLEAN);
-        $todo = Todo::save(new Todo($userId, $title, input($requestData, 'notes'), 0, $complete, $id));
-        if ($todo === null) {
-            sendResponse(null, 404, 'Todo not found.');
-        } else {
+    if (checkToken($requestData)) {
+        if ($requestMethod === 'GET') {
+            $userId = $requestData['user'];
+            if ($requestData['dataId']) {
+                sendResponse(null, 501, 'Getting a specific Todo has not yet been implemented.');
+            } else {
+                $todo = new Todo($userId);
+                $todos = Todo::load($todo);
+                sendResponse($todos);
+            }
+        } elseif ($requestMethod === 'POST') {
+            $userId = $requestData['user'];
+            $title = $requestData['title'] ?? '';
+            $notes = $requestData['notes'] ?? '';
+            if ($title === '') {
+                sendResponse(null, 400, 'A title is required.');
+                return;
+            }
+            $todo = new Todo($userId, $title, $notes);
+            $todo = Todo::save($todo);
+            sendResponse($todo, 201);
+        } else if ($requestMethod === 'PATCH') {
+            $userId = $requestData['user'];
+            $title = $requestData['title'] ?? '';
+            $notes = $requestData['notes'] ?? '';
+            $id = $requestData['id'] ?? 0;
+            if ($title === '' || !$id) {
+                sendResponse(null, 400, 'A todo id and a title are required.');
+                return;
+            }
+            $complete = filter_var($requestData['complete'] ?? false, FILTER_VALIDATE_BOOLEAN);
+            $todo = new Todo($userId, $title, $notes, 0, $complete, $id);
+            $todo = Todo::save($todo);
             sendResponse($todo);
-        }
-    } elseif ($requestMethod === 'DELETE') {
-        $todoId = parseId($requestData['dataId']);
-        if ($todoId === null) {
-            sendResponse(null, 400, 'A todo id is required, such as /todo/3.');
-            return;
-        }
-        if (Todo::delete(new Todo(todoUserId: $userId, todoId: $todoId))) {
-            sendResponse(true);
+        } else if ($requestMethod === 'DELETE') {
+            $userId = $requestData['user'];
+            $todoId = $requestData['dataId'];
+            $todo = new Todo(todoUserId: $userId, todoId: $todoId);
+            $todo = Todo::delete($todo);
+            sendResponse($todo);
         } else {
-            sendResponse(null, 404, 'Todo not found.');
+            sendResponse(null, 405, 'Method not allowed.');
         }
     } else {
-        sendResponse(null, 405, 'Method not allowed.');
+        sendResponse(null, 403, 'Missing, invalid or expired token.');
     }
 };
 
@@ -253,8 +229,8 @@ try {
     } else {
         $endpoints['404']($requestMethod, ['endPoint' => $endPoint]);
     }
-} catch (Throwable $e) {
-    // The details go to the server's log (the terminal running php -S), not to the client.
-    error_log((string) $e);
-    sendResponse(null, 500, 'Internal server error.');
+} catch (Exception $e) {
+    sendResponse(null, 500, $e->getMessage());
+} catch (Error $e) {
+    sendResponse(null, 500, $e->getMessage());
 }

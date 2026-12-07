@@ -36,23 +36,23 @@ class User implements JsonSerializable
 
     public static function save(User $user): User
     {
+        $hashed = password_hash($user->password, PASSWORD_DEFAULT);
         if ($user->getId() === 0) {
             // Insert
             $sql = 'INSERT INTO User(email, password, accessLevel) VALUES (:email, :password, :accessLevel)';
             $sth = self::$db->prepare($sql);
-            $sth->bindValue('password', password_hash($user->password, PASSWORD_DEFAULT));
         } else {
-            // Update. An empty password means "keep the one already stored" (COALESCE picks the first non-null value).
-            $sql = 'UPDATE User SET email = :email, password = COALESCE(:password, password), accessLevel = :accessLevel WHERE id = :id';
+            // Update
+            $sql = 'UPDATE User SET email = :email, password = :password, accessLevel = :accessLevel WHERE id = :id';
             $sth = self::$db->prepare($sql);
             $sth->bindValue('id', $user->getId());
-            $sth->bindValue('password', $user->password === '' ? null : password_hash($user->password, PASSWORD_DEFAULT));
         }
         $sth->bindValue('email', $user->getEmail());
+        $sth->bindValue('password', $hashed);
         $sth->bindValue('accessLevel', $user->accessLevel);
         $sth->execute();
 
-        if ($user->getId() === 0) {
+        if ($sth->rowCount() > 0 && $user->getId() === 0) {
             $user->setId(self::$db->lastInsertId());
         }
         return $user;
@@ -67,10 +67,9 @@ class User implements JsonSerializable
         $result = $sth->fetch(PDO::FETCH_OBJ);
 
         if ($result && password_verify($user->password, $result->password)) {
-            // The returned user has no password: it has been checked, and is not needed again.
             return new User(
                 $result->email,
-                '',
+                $result->password,
                 $result->accessLevel,
                 $result->id
             );

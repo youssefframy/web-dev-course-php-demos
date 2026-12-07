@@ -46,9 +46,9 @@ function sendResponse(mixed $data = null, int $code = 200, mixed $error = null):
     if (!is_null($error)) {
         $response['error'] = $error;
     }
-    // The status must be set before anything is echoed, because echoing sends the headers.
+    // The status must be set before anything is echoed.
     http_response_code($code);
-    echo json_encode((object) $response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+    echo json_encode($response, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
 }
 
 /* Get Request Data */
@@ -61,12 +61,9 @@ switch ($requestMethod) {
         $requestData = $_POST;
         break;
     case 'PATCH':
-        // PHP only fills $_POST for POST requests, so a PATCH body is read and split by hand.
-        if (str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data')) {
-            ApiUtil::parse_raw_http_request($requestData);
-        } else {
-            parse_str(file_get_contents('php://input'), $requestData);
-        }
+        parse_str(file_get_contents('php://input'), $requestData);
+        ApiUtil::parse_raw_http_request($requestData);
+        $requestData = is_array($requestData) ? $requestData : [];
         break;
     case 'DELETE':
         break;
@@ -76,17 +73,17 @@ switch ($requestMethod) {
 }
 
 /* Extract EndPoint */
-$uriPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-$relativePath = trim(substr($uriPath, strlen(rtrim($BASE_URI, '/'))), '/');
-$path = explode('/', $relativePath);
-$endPoint = $relativePath === '' ? '/' : $path[0];
-$requestData['dataId'] = $path[1] ?? null;
+$parsedURI = parse_url($_SERVER['REQUEST_URI']);
+$path = explode('/', str_replace($BASE_URI, '', $parsedURI['path']));
+$endPoint = $path[0];
+$requestData['dataId'] = isset($path[1]) ? $path[1] : null;
+if (empty($endPoint)) {
+    $endPoint = '/';
+}
 
 /* Extract Token */
-// The user and token only ever come from the headers, never from the body or query string.
-unset($requestData['user'], $requestData['token']);
 if (isset($_SERVER['HTTP_X_API_USER'])) {
-    $requestData['user'] = (int) $_SERVER['HTTP_X_API_USER'];
+    $requestData['user'] = $_SERVER['HTTP_X_API_USER'];
 }
 if (isset($_SERVER['HTTP_X_API_KEY'])) {
     $requestData['token'] = $_SERVER['HTTP_X_API_KEY'];
@@ -108,8 +105,8 @@ try {
     } else {
         $endpoints['404']($requestMethod, ['endPoint' => $endPoint]);
     }
-} catch (Throwable $e) {
-    // The details go to the server's log (the terminal running php -S), not to the client.
-    error_log((string) $e);
-    sendResponse(null, 500, 'Internal server error.');
+} catch (Exception $e) {
+    sendResponse(null, 500, $e->getMessage());
+} catch (Error $e) {
+    sendResponse(null, 500, $e->getMessage());
 }

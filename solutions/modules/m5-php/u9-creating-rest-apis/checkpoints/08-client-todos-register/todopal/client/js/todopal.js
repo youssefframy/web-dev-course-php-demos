@@ -46,11 +46,7 @@ async function isValidToken(token, user, cb) {
         }
     })
         .then(res => res.json())
-        .then(res => cb(res.data.valid))
-        .catch(() => {
-            showAlert('Could not reach the API. Is it running on port 8000?');
-            cb(false);
-        });
+        .then(res => cb(res.data.valid));
 }
 
 function getFormData(object) {
@@ -59,24 +55,7 @@ function getFormData(object) {
     return formData;
 }
 
-function authHeaders() {
-    return {
-        'X-Api-Key': localStorage.getItem('todopal_token'),
-        'X-Api-User': localStorage.getItem('todopal_user')
-    };
-}
-
-function showAlert(message) {
-    const area = document.getElementById('alertArea');
-    area.textContent = message;
-    area.style.display = 'block';
-}
-
-function hideAlert() {
-    document.getElementById('alertArea').style.display = 'none';
-}
-
-// Todo titles and notes are typed by users, so they must be escaped before they go into HTML.
+// Titles and notes are typed by users, so they must be escaped before they go into HTML.
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text ?? '';
@@ -84,12 +63,12 @@ function escapeHtml(text) {
 }
 
 function checkAndRedirect(redirect = null, cb = null) {
-    const token = localStorage.getItem('todopal_token');
+    let token = localStorage.getItem('todopal_token');
 
     if (!token) {
         showView('login').then(() => bindLogin(redirect, cb));
     } else {
-        const user = localStorage.getItem('todopal_user');
+        let user = localStorage.getItem('todopal_user');
         isValidToken(token, user, (valid) => {
             if (valid) {
                 showView(redirect).then(cb);
@@ -111,15 +90,14 @@ function bindLogin(redirect, cb) {
             .then(res => res.json())
             .then(res => {
                 if (!res.data) {
-                    showAlert(res.error ?? 'Login failed.');
+                    alert(res.error);
                     return;
                 }
-                hideAlert();
                 localStorage.setItem('todopal_token', res.data.token);
                 localStorage.setItem('todopal_user', res.data.user);
                 showView(redirect).then(cb);
             })
-            .catch(() => showAlert('Could not reach the API. Is it running on port 8000?'));
+            .catch(err => console.error(err));
     });
 }
 
@@ -131,18 +109,13 @@ function bindHome() {
             fetch(`${BASE_URI}todo`, {
                 mode: 'cors',
                 method: 'POST',
-                headers: authHeaders(),
+                headers: {
+                    'X-Api-Key': localStorage.getItem('todopal_token'),
+                    'X-Api-User': localStorage.getItem('todopal_user')
+                },
                 body: todoData
             })
-                .then(res => res.json())
-                .then(res => {
-                    if (res.error) {
-                        showAlert(res.error);
-                    } else {
-                        hideAlert();
-                    }
-                    loadTodos();
-                })
+                .then(loadTodos)
                 .catch(err => console.error(err));
         });
     });
@@ -153,7 +126,10 @@ function loadTodos() {
         fetch(`${BASE_URI}todo`, {
             mode: 'cors',
             method: 'GET',
-            headers: authHeaders()
+            headers: {
+                'X-Api-Key': localStorage.getItem('todopal_token'),
+                'X-Api-User': localStorage.getItem('todopal_user')
+            }
         })
             .then(res => res.json())
             .then(res => {
@@ -201,7 +177,10 @@ function deleteTodo(localTodoId) {
         fetch(`${BASE_URI}todo/${todo.id}`, {
             mode: 'cors',
             method: 'DELETE',
-            headers: authHeaders()
+            headers: {
+                'X-Api-Key': localStorage.getItem('todopal_token'),
+                'X-Api-User': localStorage.getItem('todopal_user')
+            }
         })
             .then(loadTodos)
             .catch(err => console.error(err));
@@ -215,14 +194,12 @@ function checkTodo(evt, localTodoId) {
         fetch(`${BASE_URI}todo`, {
             mode: 'cors',
             method: 'PATCH',
-            headers: authHeaders(),
-            // Send only the fields the API needs. A null note would otherwise be sent as the text "null".
-            body: getFormData({
-                id: todo.id,
-                title: todo.title,
-                notes: todo.notes ?? '',
-                complete: todo.complete
-            })
+            headers: {
+                'X-Api-Key': localStorage.getItem('todopal_token'),
+                'X-Api-User': localStorage.getItem('todopal_user')
+            },
+            // Only the fields the API reads. A todo with no notes would otherwise send the text "null".
+            body: getFormData({ id: todo.id, title: todo.title, notes: todo.notes ?? '', complete: todo.complete })
         })
             .then(loadTodos)
             .catch(err => console.error(err));
@@ -241,10 +218,9 @@ function registerUser() {
                 .then(res => res.json())
                 .then(res => {
                     if (res.error) {
-                        showAlert(res.error);
+                        alert(res.error);
                         return;
                     }
-                    hideAlert();
                     showView('login').then(() => bindLogin('home', loadTodos));
                 })
                 .catch(err => console.error(err));
