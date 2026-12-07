@@ -109,4 +109,4 @@ php -m | grep pdo_mysql
 
 ## Previous / Next
 
-Previous: [01 REST concepts](../01-rest-concepts/README.md). Next: [03 Models](../03-models/README.md).
+Previous: [01 REST concepts and small demos](../01-rest-concepts/README.md). Next: [03 Models](../03-models/README.md).

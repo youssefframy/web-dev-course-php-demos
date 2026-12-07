@@ -22,6 +22,8 @@ Loading it again later deletes every user and todo you made.
 
 ## How to run it
 
+Checkpoint 01 uses a few single-file demos in a `demos/` folder, started with `php -S localhost:8000` inside it. From checkpoint 02 you work on TodoPal.
+
 TodoPal is two programs, so it needs two servers, in two terminals. Both live in the unit's [`todopal/`](todopal) folder, which is the starter project.
 
 ```sh
@@ -42,7 +44,7 @@ The database host is `db` in the dev container and `127.0.0.1` on your own machi
 
 | No. | Title | Outcome |
 |---|---|---|
-| 01 | [REST concepts](checkpoints/01-rest-concepts/README.md) | What an API, REST, verbs, status codes, tokens and CORS are, and the endpoints TodoPal needs |
+| 01 | [REST concepts and small demos](checkpoints/01-rest-concepts/README.md) | Five tiny PHP demos (JSON, verbs, status codes, token headers, CORS) and a few questions |
 | 02 | [Project setup](checkpoints/02-project-setup/README.md) | The database, `.env`, a running API server, and a Postman workspace |
 | 03 | [Models](checkpoints/03-models/README.md) | `User`, `Todo` and `AccessToken`, tested from the command line |
 | 04 | [The API handler](checkpoints/04-api-handler/README.md) | The front controller: responses, request data, endpoints, status codes |

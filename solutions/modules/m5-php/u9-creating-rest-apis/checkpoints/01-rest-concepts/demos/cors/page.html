@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>CORS demo</title>
+</head>
+
+<body>
+    <h1>CORS demo</h1>
+    <p id="result">Loading...</p>
+    <button id="patch">Send a PATCH with a header</button>
+
+    <script>
+        const API = 'http://localhost:8000/cors/api.php';
+        const result = document.getElementById('result');
+
+        function show(text) {
+            result.textContent = text;
+        }
+
+        // A plain GET
+        fetch(API)
+            .then(res => res.json())
+            .then(data => show(data.message + ' (' + data.method + ')'))
+            .catch(err => show('Blocked by the browser: ' + err.message + '. See the Console.'));
+
+        // A PATCH with a custom header: the browser sends a pre-flight OPTIONS request first
+        document.getElementById('patch').addEventListener('click', () => {
+            fetch(API, { method: 'PATCH', headers: { 'X-Api-Key': 'abc' } })
+                .then(res => res.json())
+                .then(data => show(data.message + ' (' + data.method + ')'))
+                .catch(err => show('Blocked by the browser: ' + err.message + '. See the Console.'));
+        });
+    </script>
+</body>
+
+</html>
