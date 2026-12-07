@@ -3,18 +3,13 @@
         <h1 class="h3 mb-3 fw-normal">Your account.</h1>
         <p id="accountMessage" class="text-success"></p>
 
-        <p class="text-body-secondary">Fill in only what you want to change.</p>
         <div class="form-floating">
-            <input type="email" class="form-control" id="accountEmail" name="email" placeholder="name@example.com">
-            <label for="accountEmail">New email address</label>
+            <input type="email" class="form-control" id="accountEmail" name="email" placeholder="name@example.com" required>
+            <label for="accountEmail">Email address</label>
         </div>
         <div class="form-floating">
-            <input type="password" class="form-control" id="accountPassword" name="password" placeholder="New password" minlength="8">
-            <label for="accountPassword">New password (8 characters or more)</label>
-        </div>
-        <div class="form-floating">
-            <input type="password" class="form-control" id="currentPassword" name="currentPassword" placeholder="Current password" required>
-            <label for="currentPassword">Current password</label>
+            <input type="password" class="form-control" id="accountPassword" name="password" placeholder="Password" required>
+            <label for="accountPassword">Password</label>
         </div>
 
         <button class="btn btn-primary w-100 py-2" type="submit">Save changes</button>

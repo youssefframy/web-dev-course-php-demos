@@ -26,21 +26,12 @@ class Todo implements JsonSerializable
         self::$db = DBConnect::getInstance()->getConnection();
     }
 
-    // Listing the fields ourselves keeps the promoted properties (todoUserId, todoId) out of the JSON.
     public function jsonSerialize(): array
     {
-        return [
-            'id' => (int) $this->id,
-            'userId' => $this->userId,
-            'title' => $this->title,
-            'birth' => $this->birth,
-            'complete' => $this->complete,
-            'notes' => $this->notes
-        ];
+        return get_object_vars($this);
     }
 
-    // Returns null when an update matched no todo belonging to this user.
-    public static function save(Todo $todo): ?Todo
+    public static function save(Todo $todo): Todo
     {
         if ($todo->getId() === 0) {
             // Insert
@@ -48,7 +39,7 @@ class Todo implements JsonSerializable
             $sth = self::$db->prepare($sql);
             $sth->bindValue('userId', $todo->getUserId());
         } else {
-            // Update. The userId in the WHERE clause stops one user changing another user's todo.
+            // Update. "AND userId" stops one user changing another user's todo.
             $sql = 'UPDATE Todo SET title = :title, complete = :complete, notes = :notes WHERE id = :id AND userId = :userId';
             $sth = self::$db->prepare($sql);
             $sth->bindValue('id', $todo->getId());
@@ -59,10 +50,7 @@ class Todo implements JsonSerializable
         $sth->bindValue('notes', $todo->getNotes());
         $sth->execute();
 
-        if ($sth->rowCount() === 0) {
-            return null;
-        }
-        if ($todo->getId() === 0) {
+        if ($sth->rowCount() > 0 && $todo->getId() === 0) {
             $todo->setId(self::$db->lastInsertId());
         }
         return $todo;
@@ -74,7 +62,8 @@ class Todo implements JsonSerializable
         $sth = self::$db->prepare($sql);
         $sth->bindValue('userId', $todo->getUserId());
         $sth->execute();
-        return $sth->fetchAll(PDO::FETCH_FUNC, fn(...$fields) => new Todo(...$fields));
+        $todos = $sth->fetchAll(PDO::FETCH_FUNC, fn(...$fields) => new Todo(...$fields));
+        return $todos;
     }
 
     public static function delete(Todo $todo): bool

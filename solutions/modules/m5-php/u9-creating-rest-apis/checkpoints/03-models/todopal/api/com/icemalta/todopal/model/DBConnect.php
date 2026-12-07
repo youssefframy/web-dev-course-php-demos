@@ -18,10 +18,6 @@ class DBConnect
             throw new RuntimeException('Missing api/.env file. Copy api/.env.example to api/.env and fill it in.');
         }
 
-        // rowCount() should report the rows an UPDATE matched, not only the rows whose values changed.
-        // PHP 8.4 added Pdo\Mysql::ATTR_FOUND_ROWS and 8.5 deprecated the old name, so use whichever exists.
-        $foundRows = defined('Pdo\Mysql::ATTR_FOUND_ROWS') ? constant('Pdo\Mysql::ATTR_FOUND_ROWS') : PDO::MYSQL_ATTR_FOUND_ROWS;
-
         $this->dbh = new PDO(
             "mysql:host={$env['DB_HOST']};dbname={$env['DB_NAME']};charset=utf8mb4",
             $env['DB_USER'],
@@ -29,7 +25,6 @@ class DBConnect
             [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_PERSISTENT => true,
-                $foundRows => true,
             ]
         );
     }
