@@ -1,0 +1,23 @@
+{
+	"info": {
+		"_postman_id": "252af041-7b4f-450b-926d-f097da081424",
+		"name": "Test Route",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Connection test",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{BASE_URI}}",
+					"host": [
+						"{{BASE_URI}}"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

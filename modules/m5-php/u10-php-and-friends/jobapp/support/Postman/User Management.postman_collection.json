@@ -1,0 +1,88 @@
+{
+	"info": {
+		"_postman_id": "c4ebd0fe-de19-4752-b2c3-50d264e9575e",
+		"name": "User Management",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Register",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{BASE_URI}}user",
+					"host": [
+						"{{BASE_URI}}user"
+					]
+				},
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "email",
+							"value": "student@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "MyPassword123",
+							"type": "text"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Account information",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URI}}user",
+					"host": [
+						"{{BASE_URI}}user"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "My applications (via user)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URI}}user/applications",
+					"host": [
+						"{{BASE_URI}}user/applications"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

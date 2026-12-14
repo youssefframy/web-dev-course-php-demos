@@ -1,0 +1,4 @@
+jobapp/api/.env
+jobapp/api/vendor/
+jobapp/client/vendor/
+jobapp/client/lib/

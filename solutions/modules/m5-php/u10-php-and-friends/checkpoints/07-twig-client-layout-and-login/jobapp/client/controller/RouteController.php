@@ -1,0 +1,108 @@
+<?php
+namespace com\icemalta\jobapp\client\controller;
+
+use Twig\Environment;
+
+// Receives every request the browser makes, decides what to show or do, and talks to the API
+// through the other controllers.
+class RouteController extends Controller
+{
+    private static ?Environment $twig = null;
+    private static string $colour = 'light';
+
+    // The Twig environment is created in index.php and handed to us here.
+    public static function setEnvironment(Environment $twig): void
+    {
+        self::$twig = $twig;
+    }
+
+    // Renders a Twig template and sends the HTML to the browser.
+    public static function showView(string $view, ?array $params = []): void
+    {
+        // A one-off message left by the previous request (see flash()) is shown once and then forgotten.
+        if (isset($_SESSION['flash'])) {
+            $params = array_merge($params, $_SESSION['flash']);
+            unset($_SESSION['flash']);
+        }
+        $params['currentView'] = ucfirst($view);
+        $params['colour'] = $_SESSION['colour'] ?? self::$colour;
+        echo self::$twig->render("$view.twig", $params);
+    }
+
+    // Runs $fn if the user is logged in. Otherwise shows the login page, remembering where the user was
+    // going so that logging in takes them there.
+    private static function authorise(callable $fn, array $params = [], array $data = []): void
+    {
+        if (Controller::checkToken()) {
+            $params['loggedIn'] = true;
+            $fn($params, $data);
+        } else {
+            unset($_SESSION['api_user'], $_SESSION['api_token']);
+            $params['redirect'] = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
+                ? self::safePath($_SERVER['REQUEST_URI'] ?? '/')
+                : '/';
+            self::showView('login', $params);
+        }
+    }
+
+    // Only ever redirect to a path on our own site. A value like https://evil.example or //evil.example
+    // could otherwise send a user who has just logged in to someone else's page.
+    private static function safePath(?string $path): string
+    {
+        if ($path === null || !str_starts_with($path, '/') || str_starts_with($path, '//') || str_contains($path, '\\')) {
+            return '/';
+        }
+        return $path;
+    }
+
+    private static function redirect(string $path): never
+    {
+        header('Location: ' . self::safePath($path));
+        exit;
+    }
+
+    // Keeps a message for the next page the user sees (so it survives a redirect).
+    private static function flash(string $type, string $message): void
+    {
+        $_SESSION['flash'] = [$type => $message];
+    }
+
+    // Shows the error view with a 404 status.
+    private static function notFound(array $params): void
+    {
+        http_response_code(404);
+        self::showView('error', $params + ['heading' => 'Not found', 'message' => 'We could not find what you were looking for.']);
+    }
+
+    public static function viewLogin(array $params, array $data): void
+    {
+        self::showView('login', $params);
+    }
+
+    public static function viewListings(array $params, array $data): void
+    {
+        self::authorise(function ($params, $data) {
+            $params['listings'] = ListingController::getListings($params, $data)->data ?? [];
+            self::showView('listings', $params);
+        }, $params, $data);
+    }
+
+    public static function actionLogin(array $params, array $data): void
+    {
+        $result = AuthController::login($params, $data);
+        if (isset($result->data->token)) {
+            // A new session id after logging in stops anyone who knew the old one from using the session.
+            session_regenerate_id(true);
+            $_SESSION['api_user'] = $result->data->user;
+            $_SESSION['api_token'] = $result->data->token;
+            self::redirect($data['redirect'] ?? '/');
+        } else {
+            self::showView('login', [
+                'error' => 'Login failed. Please try again.',
+                'redirect' => self::safePath($data['redirect'] ?? '/')
+            ]);
+        }
+    }
+
+
+}

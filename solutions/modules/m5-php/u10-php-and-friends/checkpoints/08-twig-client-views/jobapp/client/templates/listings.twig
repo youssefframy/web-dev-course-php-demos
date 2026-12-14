@@ -1,0 +1,30 @@
+{% extends "container.twig" %}
+{% block content %}
+    {% for listing in listings %}
+    <div class="card mb-3">
+        <div class="row g-0">
+            <div class="col-md-2 listing-logo">
+                <img src="{{ listing.companyImage }}" class="img-fluid rounded-start" alt="{{ listing.company }} logo">
+            </div>
+            <div class="col-md-10">
+                <div class="card-body">
+                    <h5 class="card-title">{{ listing.jobTitle }}</h5>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item"><strong>Company:</strong> {{ listing.company }}</li>
+                        <li class="list-group-item"><strong>Location:</strong> {{ listing.location }}</li>
+                        <li class="list-group-item"><strong>Salary indication:</strong> {{ listing.wageIndication }}</li>
+                    </ul>
+                    <a class="btn btn-primary" href="/listing/{{ listing.id }}">Listing detail</a>
+                    <form class="d-inline" method="POST" action="/action/apply">
+                        <input type="hidden" name="listingId" value="{{ listing.id }}">
+                        <button class="btn btn-success" type="submit">Apply</button>
+                    </form>
+                    <p class="card-text"><small class="text-body-secondary">Posted on {{ listing.postDate }}</small></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <p class="text-center my-5">There are no listings at the moment.</p>
+    {% endfor %}
+{% endblock %}

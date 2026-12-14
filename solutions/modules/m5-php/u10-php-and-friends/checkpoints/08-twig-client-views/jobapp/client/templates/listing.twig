@@ -1,0 +1,35 @@
+{% extends "container.twig" %}
+{% block content %}
+    <div class="card mb-3">
+        <div class="row g-0">
+            <div class="col-md-3 listing-logo">
+                <img src="{{ listing.companyImage }}" class="img-fluid rounded-start" alt="{{ listing.company }} logo">
+            </div>
+            <div class="col-md-9">
+                <div class="card-body">
+                    <h4 class="card-title">{{ listing.jobTitle }}</h4>
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item"><strong>Company:</strong> {{ listing.company }}</li>
+                        <li class="list-group-item"><strong>Location:</strong> {{ listing.location }}</li>
+                        <li class="list-group-item"><strong>Salary indication:</strong> {{ listing.wageIndication }}</li>
+                    </ul>
+                    <form method="POST" action="/action/apply">
+                        <input type="hidden" name="listingId" value="{{ listing.id }}">
+                        <button class="btn btn-success" type="submit">Apply</button>
+                        <a class="btn btn-outline-secondary" href="/">Back to the listings</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <h5>Description</h5>
+            {# The description is HTML written by us (see NOTES), so it is the one place we switch escaping off. #}
+            <div class="listing-text">{{ listing.description|raw }}</div>
+            {% if listing.requirements %}
+            <h5 class="mt-4">Requirements</h5>
+            <div class="listing-text">{{ listing.requirements|raw }}</div>
+            {% endif %}
+            <p class="card-text"><small class="text-body-secondary">Posted on {{ listing.postDate }}</small></p>
+        </div>
+    </div>
+{% endblock %}

@@ -20,6 +20,10 @@ It should print `pdo_mysql`. Then create the unit's database. Run this in the re
 
 Loading it again later deletes every user and todo you made.
 
+## A first demo
+
+Before the checkpoints, try the [first API demo](demo/README.md): one PHP file, one web page and a three-row database. It takes five minutes and shows the whole idea working.
+
 ## How to run it
 
 Checkpoint 01 uses a few single-file demos in a `demos/` folder, started with `php -S localhost:8000` inside it. From checkpoint 02 you work on TodoPal.

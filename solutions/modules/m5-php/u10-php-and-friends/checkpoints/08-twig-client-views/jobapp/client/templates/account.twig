@@ -1,0 +1,13 @@
+{% extends "container.twig" %}
+{% block content %}
+    <div class="card">
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item"><strong>Email:</strong> {{ account.email }}</li>
+            <li class="list-group-item"><strong>Access level:</strong> {{ account.accessLevel }}</li>
+            <li class="list-group-item"><strong>Applications:</strong> {{ account.applications }}</li>
+        </ul>
+        <div class="card-body">
+            <a class="btn btn-primary" href="/action/logout">Log out</a>
+        </div>
+    </div>
+{% endblock %}

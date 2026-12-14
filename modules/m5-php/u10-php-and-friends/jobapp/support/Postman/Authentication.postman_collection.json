@@ -1,0 +1,101 @@
+{
+	"info": {
+		"_postman_id": "7ba2e690-b52e-40cc-b779-f61fcd927309",
+		"name": "Authentication",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Login",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"url": {
+					"raw": "{{BASE_URI}}login",
+					"host": [
+						"{{BASE_URI}}login"
+					]
+				},
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "email",
+							"value": "student@example.com",
+							"type": "text"
+						},
+						{
+							"key": "password",
+							"value": "MyPassword123",
+							"type": "text"
+						}
+					]
+				}
+			},
+			"response": [],
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"type": "text/javascript",
+						"exec": [
+							"var responseBody = pm.response.json();",
+							"pm.environment.set(\"user\", responseBody.data.user);",
+							"pm.environment.set(\"token\", responseBody.data.token);"
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "Logout",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URI}}logout",
+					"host": [
+						"{{BASE_URI}}logout"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Check token",
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "x-api-key",
+						"value": "{{token}}",
+						"type": "text"
+					},
+					{
+						"key": "x-api-user",
+						"value": "{{user}}",
+						"type": "text"
+					}
+				],
+				"url": {
+					"raw": "{{BASE_URI}}token",
+					"host": [
+						"{{BASE_URI}}token"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}

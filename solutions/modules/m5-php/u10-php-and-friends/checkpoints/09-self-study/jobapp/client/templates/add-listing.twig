@@ -1,0 +1,37 @@
+{% extends "container.twig" %}
+{% block content %}
+    <main class="w-80 m-auto">
+        <form method="POST" action="/action/add-listing">
+            <h1 class="h3 mb-3 fw-normal">Add a listing</h1>
+            <div class="mb-3">
+                <label class="form-label" for="jobTitle">Job title</label>
+                <input class="form-control" id="jobTitle" name="jobTitle" value="{{ form.jobTitle }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="company">Company</label>
+                <input class="form-control" id="company" name="company" value="{{ form.company }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="location">Location</label>
+                <input class="form-control" id="location" name="location" value="{{ form.location }}" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="wageIndication">Salary indication</label>
+                <input class="form-control" id="wageIndication" name="wageIndication" value="{{ form.wageIndication }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="companyImage">Logo (a path such as /img/harbour-digital.svg)</label>
+                <input class="form-control" id="companyImage" name="companyImage" value="{{ form.companyImage }}">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="description">Description (HTML)</label>
+                <textarea class="form-control" id="description" name="description" rows="6">{{ form.description }}</textarea>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="requirements">Requirements (HTML)</label>
+                <textarea class="form-control" id="requirements" name="requirements" rows="4">{{ form.requirements }}</textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Add listing</button>
+        </form>
+    </main>
+{% endblock %}

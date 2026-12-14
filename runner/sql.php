@@ -25,7 +25,7 @@ Usage: ./sql <command>
   drift <db>           Compare db/<db>/<db>.dbml with your database.
   sql2dbml <db>        Write db/<db>/<db>.dbml from your database.
 
-Databases: iceadmin, tvstudio, pos, joinlab, shoppingcart, todopal.
+Databases: iceadmin, tvstudio, pos, joinlab, shoppingcart, todopal, apidemo, jobapp.
 TXT;
 const INSTRUCTOR_COMMANDS = <<<TXT
 

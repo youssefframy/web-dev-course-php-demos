@@ -1,0 +1,27 @@
+{% extends "container.twig" %}
+{% block content %}
+    {% if applications %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Position</th>
+                <th>Company</th>
+                <th>Application date</th>
+                <th>Location</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in applications %}
+            <tr>
+                <td>{{ application.listing.jobTitle }}</td>
+                <td>{{ application.listing.company }}</td>
+                <td>{{ application.appDate }}</td>
+                <td>{{ application.listing.location }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="text-center my-5">You have not applied for any jobs yet. <a href="/">See the listings.</a></p>
+    {% endif %}
+{% endblock %}

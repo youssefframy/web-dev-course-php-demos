@@ -45,6 +45,16 @@
       "snapshots": {"m5u9": "seeds/todopal.sql"},
       "steps": []
     },
+    "apidemo": {
+      "base": "m5u9",
+      "snapshots": {"m5u9": "seeds/apidemo.sql"},
+      "steps": []
+    },
+    "jobapp": {
+      "base": "m5u10",
+      "snapshots": {"m5u10": "seeds/jobapp.sql"},
+      "steps": []
+    },
     "joinlab": {
       "base": "m4u5",
       "snapshots": {"m4u5": "seeds/joinlab.sql"},
