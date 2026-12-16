@@ -16,5 +16,6 @@ In this module you use PHP to build dynamic websites, and later connect them to 
 | U8 | [Working with Databases](u8-working-with-databases/README.md) | Available |
 | U9 | [Creating REST APIs](u9-creating-rest-apis/README.md) | Available |
 | U10 | [PHP and Friends](u10-php-and-friends/README.md) | Available |
+| U11 | [PHP Frameworks](u11-php-frameworks/README.md) | Available |
 
 Back to the [course index](../../README.md).

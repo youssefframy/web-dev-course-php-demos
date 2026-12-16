@@ -20,6 +20,7 @@ Exercises for the Back-End Development With PHP course. Each unit is split into 
 | | [U8 Working with Databases](modules/m5-php/u8-working-with-databases/README.md) | 01 to 08 |
 | | [U9 Creating REST APIs](modules/m5-php/u9-creating-rest-apis/README.md) | 01 to 09 |
 | | [U10 PHP and Friends](modules/m5-php/u10-php-and-friends/README.md) | 01 to 09 |
+| | [U11 PHP Frameworks](modules/m5-php/u11-php-frameworks/README.md) | 01 to 06 |
 
 More units will be added here as the course progresses.
 

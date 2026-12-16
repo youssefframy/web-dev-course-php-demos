@@ -1,0 +1,12 @@
+
+{% block content %}
+  {% for listing in listings %}
+  <div class="col-md-10">
+    <div class="card-body">
+      <h4>{{ listing.jobTitle }}</h4>
+    </div>
+
+  {% else %}
+  <p>There are no listings at the moment</p>
+  
+  </div>

@@ -1,0 +1,10 @@
+# Laravel installs these itself; never commit them
+productdb/vendor/
+productdb/node_modules/
+productdb/.env
+productdb/database/*.sqlite*
+productdb/storage/logs/*.log
+productdb/storage/framework/sessions/*
+productdb/storage/framework/views/*
+productdb/storage/framework/cache/data/*
+productdb/bootstrap/cache/*.php
